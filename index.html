@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typography Engine V7 - Cinema Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+    <style>
+        :root { --maroon: #8C1C33; --gold: #FFD700; --cream: #F1EEEA; --neon: #FF0055; }
+        body { background: #000; color: white; margin: 0; font-family: 'Poppins', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        
+        /* 16:9 Cinematic Viewport */
+        #viewport { 
+            width: 95vw; aspect-ratio: 16 / 9; background: var(--cream); 
+            position: relative; overflow: hidden; border: 4px solid #222;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+        }
+
+        #canvas { width: 1920px; height: 1080px; position: absolute; transform-origin: 0 0; background: var(--cream); }
+
+        /* Beautiful Background: Moving Gradient & Grain */
+        .bg-animate {
+            position: absolute; width: 150%; height: 150%; top: -25%; left: -25%;
+            background: radial-gradient(circle at 50% 50%, #fff 0%, #ede4dd 50%, #d6c7bc 100%);
+            z-index: 0; filter: blur(60px); opacity: 0.8;
+        }
+        .grain { position: absolute; width: 100%; height: 100%; z-index: 100; pointer-events: none; opacity: 0.18; background-image: url('https://www.transparenttextures.com/patterns/stardust.png'); }
+
+        /* Typography Styles */
+        .word { 
+            position: absolute; font-weight: 900; opacity: 0; font-size: 160px; 
+            color: var(--maroon); text-transform: uppercase; z-index: 50;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+        }
+        .highlight { color: var(--gold); font-family: 'Playfair Display'; text-transform: none; font-size: 200px; filter: drop-shadow(0 0 20px rgba(255,215,0,0.3)); }
+        
+        /* Coded Stickers */
+        .sticker { position: absolute; font-size: 150px; z-index: 40; opacity: 0; filter: drop-shadow(5px 5px 0px rgba(0,0,0,0.1)); }
+
+        /* Controls */
+        .ui { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; width: 85%; }
+        button { padding: 22px; border-radius: 15px; border: none; font-weight: 900; cursor: pointer; background: linear-gradient(45deg, #00FF87, #60EFFF); color: #000; font-size: 18px; text-transform: uppercase; letter-spacing: 2px; }
+        #dl-link { display: none; background: #FF0055; color: white; padding: 20px; text-decoration: none; border-radius: 15px; text-align: center; font-weight: bold; }
+        #status { font-size: 14px; color: #555; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="viewport">
+        <div id="canvas">
+            <div class="bg-animate" id="bg-move"></div>
+            <div class="grain"></div>
+            <div id="content"></div>
+        </div>
+    </div>
+
+    <div class="ui">
+        <button id="master-btn">🔥 UNLOCK & RENDER</button>
+        <a id="dl-link">⬇️ SAVE 16:9 REEL</a>
+        <div id="status">Ready for Cinematic Production</div>
+    </div>
+
+    <audio id="v-audio" src="https://storage.googleapis.com/voiceovers-for-videos/project-1-audio.mp3" crossorigin="anonymous"></audio>
+    <audio id="sfx-pop" src="https://www.myinstants.com/media/sounds/pop-one.mp3" crossorigin="anonymous"></audio>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const content = document.getElementById('content');
+    const audio = document.getElementById('v-audio');
+    const sfx = document.getElementById('sfx-pop');
+    const masterBtn = document.getElementById('master-btn');
+    const dlLink = document.getElementById('dl-link');
+    const status = document.getElementById('status');
+
+    function rescale() {
+        const factor = document.getElementById('viewport').offsetWidth / 1920;
+        canvas.style.transform = `scale(${factor})`;
+    }
+    window.onresize = rescale; rescale();
+
+    // BACKGROUND ANIMATION
+    gsap.to("#bg-move", { x: 100, y: 100, duration: 10, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+    const sequence = [
+        { t: 0.2, txt: "KYUN?", type: "fg", x: 150, y: 250, rot: -8, col: "#8C1C33" },
+        { t: 1.1, txt: "Crush", type: "high", x: 600, y: 400, rot: 5 },
+        { t: 1.8, txt: "❤️", type: "sticker", x: 800, y: 200 },
+        { t: 2.8, txt: "SURPRISE", type: "fg", x: 150, y: 150, col: "#FFD700" },
+        { t: 3.5, txt: "Rose Day", type: "high", x: 200, y: 450 },
+        { t: 3.8, txt: "🌹", type: "sticker", x: 850, y: 600 },
+        
+        // WEBSITE PART: Pin text to LEFT (50% split)
+        { t: 5.1, txt: "Toh aao", type: "fg", x: 150, y: 200, split: true },
+        { t: 5.6, txt: "batata hoon", type: "high", x: 150, y: 450, split: true },
+        { t: 6.2, txt: "kaise...", type: "fg", x: 150, y: 750, split: true },
+        
+        { t: 7.2, txt: "Is Website", type: "fg", x: 120, y: 250, split: true },
+        { t: 8.0, txt: "pe aa jao", type: "high", x: 120, y: 500, split: true },
+        { t: 9.0, txt: "✨", type: "sticker", x: 500, y: 100, split: true },
+
+        { t: 30.3, txt: "Promise", type: "high", x: 400, y: 400 }
+    ];
+
+    function runCinema() {
+        content.innerHTML = '';
+        const tl = gsap.timeline();
+        status.innerText = "Rendering Cinema...";
+
+        sequence.forEach(data => {
+            const el = document.createElement('div');
+            el.innerHTML = data.txt;
+            el.className = data.type === 'high' ? 'word highlight' : data.type === 'sticker' ? 'sticker' : 'word';
+            el.style.left = data.x + 'px';
+            el.style.top = data.y + 'px';
+            if(data.col) el.style.color = data.col;
+            content.appendChild(el);
+
+            // KINETIC POP ANIMATION
+            tl.fromTo(el, 
+                { opacity: 0, scale: 0, rotation: data.rot || 0 },
+                { 
+                    opacity: 1, scale: 1.1, duration: 0.5, ease: "elastic.out(1, 0.5)",
+                    onStart: () => { sfx.currentTime = 0; sfx.play().catch(()=>{}); } 
+                }, 
+                data.t
+            );
+
+            // AUTO-EXIT
+            tl.to(el, { opacity: 0, y: -50, duration: 0.4 }, data.t + 2.2);
+        });
+    }
+
+    async function startEngine() {
+        status.innerText = "Unlocking Audio...";
+        
+        // 1. Force Unlock for Mobile
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') await ctx.resume();
+        
+        // 2. Play Silent Pop to wake up the phone
+        sfx.play().catch(()=>{});
+
+        // 3. Start Main Action
+        audio.play().then(() => {
+            runCinema();
+            startRecording();
+        }).catch(() => {
+            // If it fails, start animation ANYWAY
+            runCinema();
+            status.innerText = "Audio Blocked, but Video Rendering!";
+        });
+    }
+
+    function startRecording() {
+        try {
+            const chunks = [];
+            const stream = canvas.captureStream(30);
+            const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+            recorder.ondataavailable = e => chunks.push(e.data);
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/mp4' });
+                dlLink.href = URL.createObjectURL(blob);
+                dlLink.download = "Typography_Pro_16_9.mp4";
+                dlLink.style.display = "block";
+                status.innerText = "Video Successfully Rendered!";
+            };
+            recorder.start();
+            masterBtn.innerText = "🔴 RENDERING...";
+            audio.onended = () => { recorder.stop(); masterBtn.innerText = "🔥 UNLOCK & RENDER"; };
+        } catch(e) { console.error(e); }
+    }
+
+    masterBtn.onclick = startEngine;
+</script>
+</body>
+</html>
